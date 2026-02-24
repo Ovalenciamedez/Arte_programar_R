@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>Manipular bases de datos</title>
+    <meta charset="utf-8" />
+    <meta name="author" content="Nombre de la autora" />
+    <meta name="date" content="2026-02-11" />
+    <script src="arte_de_programar_en_R_-2_files/header-attrs/header-attrs.js"></script>
+    <link href="arte_de_programar_en_R_-2_files/panelset/panelset.css" rel="stylesheet" />
+    <script src="arte_de_programar_en_R_-2_files/panelset/panelset.js"></script>
+    <link href="arte_de_programar_en_R_-2_files/tile-view/tile-view.css" rel="stylesheet" />
+    <script src="arte_de_programar_en_R_-2_files/tile-view/tile-view.js"></script>
+    <script src="arte_de_programar_en_R_-2_files/clipboard/clipboard.min.js"></script>
+    <link href="arte_de_programar_en_R_-2_files/xaringanExtra-clipboard/xaringanExtra-clipboard.css" rel="stylesheet" />
+    <script src="arte_de_programar_en_R_-2_files/xaringanExtra-clipboard/xaringanExtra-clipboard.js"></script>
+    <script>window.xaringanExtraClipboard(null, {"button":"Copy Code","success":"Copied!","error":"Press Ctrl+C to Copy"})</script>
+    <link href="arte_de_programar_en_R_-2_files/shareon/shareon.min.css" rel="stylesheet" />
+    <script src="arte_de_programar_en_R_-2_files/shareon/shareon.min.js"></script>
+    <link href="arte_de_programar_en_R_-2_files/xaringanExtra-shareagain/shareagain.css" rel="stylesheet" />
+    <script src="arte_de_programar_en_R_-2_files/xaringanExtra-shareagain/shareagain.js"></script>
+    <link rel="stylesheet" href="xaringan-themer.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+
+class: inverse, left, bottom
+class: title-slide, center, bottom, inverse
+background-image: url(imagen/cover.jpg)
+background-position: bottom
+background-size: cover
+
+
+
+
+
+
+
+
+
+&lt;style type="text/css"&gt;
+.remark-slide-content .hljs-default {
+  border-top: 40px;
+}
+
+.remark-slide-content &gt; h1 {
+  font-size: 45px;
+  margin-top: 0px;
+}
+
+.custom h1 {
+font-size: 24px;
+
+&lt;/style&gt;
+
+
+<div>
+<style type="text/css">.xaringan-extra-logo {
+width: 110px;
+height: 128px;
+z-index: 0;
+background-image: url(https://www.cicese.edu.mx/cicese2/assets/img/cicese.png);
+background-size: contain;
+background-repeat: no-repeat;
+position: absolute;
+top:1em;right:1em;
+}
+</style>
+<script>(function () {
+  let tries = 0
+  function addLogo () {
+    if (typeof slideshow === 'undefined') {
+      tries += 1
+      if (tries < 10) {
+        setTimeout(addLogo, 100)
+      }
+    } else {
+      document.querySelectorAll('.remark-slide-content:not(.title-slide):not(.inverse):not(.hide_logo)')
+        .forEach(function (slide) {
+          const logo = document.createElement('div')
+          logo.classList = 'xaringan-extra-logo'
+          logo.href = null
+          slide.appendChild(logo)
+        })
+    }
+  }
+  document.addEventListener('DOMContentLoaded', addLogo)
+})()</script>
+</div>
+
+
+# Manipular bases de datos
+
+Photo by [Geranimo](https://unsplash.com/@geraninmo)
+
+???
+This slide uses:
+- a custom `title-slide` class that removes the slide number from the title slide
+- a background image
+  - background-image: url(img/PurpleSky.jpg)
+  - background-position: bottom
+  - background-size: cover
+  
+
+``` r
+library(knitr)
+library(tidyverse)
+library(fontawesome)
+library(emo)
+library(xaringanExtra)
+
+xaringanExtra::use_tile_view()
+```
+
+``` r
+xaringanExtra::use_clipboard()
+```
+
+``` r
+xaringanExtra::use_share_again()
+```
+
+``` r
+xaringanExtra::style_share_again(
+  share_buttons = c("twitter", "linkedin", "pocket")
+)
+```
+
+<style>.shareagain-bar {
+--shareagain-foreground: rgb(255, 255, 255);
+--shareagain-background: rgba(0, 0, 0, 0.5);
+--shareagain-facebook: none;
+--shareagain-pinterest: none;
+--shareagain-reddit: none;
+}</style>
+
+---
+name: saludo
+layout: false
+class: middle, center
+
+# Sobre mí
+&lt;img style="border-radius: 50%;" src="imagen/cover1.jpg" width="300" height="300" /&gt;  
+## Omar Valencia Méndez 🇲🇽
+
+#### Investigador Titular B | SNII-1
+
+.fade[CICESE, Ensenada, Baja California, MEX]
+
+[<svg aria-hidden="true" role="img" viewBox="0 0 640 512" style="height:1em;width:1.25em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg> ResearchGate](https://www.researchgate.net/profile/Omar-Valencia-Mendez?ev=hdr_xprf) 
+[<svg aria-hidden="true" role="img" viewBox="0 0 512 512" style="height:1em;width:1em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256C0 376 82.7 476.8 194.2 504.5V334.2H141.4V256h52.8V222.3c0-87.1 39.4-127.5 125-127.5c16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1c-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287V510.1C413.8 494.8 512 386.9 512 256h0z"/></svg> Divulgación](https://www.facebook.com/MarineVirtualLab/) 
+[<svg aria-hidden="true" role="img" viewBox="0 0 496 512" style="height:1em;width:0.97em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg> GitHub Lab](https://github.com/Ovalenciamedez)
+[<svg aria-hidden="true" role="img" viewBox="0 0 512 512" style="height:1em;width:1em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M160 32c0-17.7 14.3-32 32-32h32c17.7 0 32 14.3 32 32c17.7 0 32 14.3 32 32V288c0 17.7-14.3 32-32 32c0 17.7-14.3 32-32 32H192c-17.7 0-32-14.3-32-32c-17.7 0-32-14.3-32-32V64c0-17.7 14.3-32 32-32zM32 448H320c70.7 0 128-57.3 128-128s-57.3-128-128-128V128c106 0 192 86 192 192c0 49.2-18.5 94-48.9 128H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H320 32c-17.7 0-32-14.3-32-32s14.3-32 32-32zm80-64H304c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg> CICESE](https://www.cicese.edu.mx/investigacion/personal_academico/3556)
+
+
+---
+class: title-slide, center, bottom, inverse
+background-image: url(imagen/convivencia.jpeg)
+background-position: bottom
+background-size: cover
+
+
+class: center, middle
+#Respetemos las reglas de convivencia
+
+---
+
+# Introducción
+
+Hay **tres operadores** que se pueden utilizar para extraer subconjuntos de objetos `R.`
+
+* El `[` operador siempre devuelve un objeto de la misma clase que el original. Puede utilizarse para seleccionar varios elementos de un objeto.
+
+* El `[[` operador se utiliza para extraer elementos de una lista o un marco de datos. Solo se puede utilizar para extraer un único elemento y la clase del objeto devuelto no será necesariamente una lista o un marco de datos.
+
+* El `$` operador se utiliza para extraer elementos de una lista o un marco de datos por nombre literal. Su semántica es similar a la de `[[`.
+
+---
+&lt;br&gt;
+&lt;br&gt;
+Vamos a explorar la base de datos de [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/articles/intro.html)
+
+``` r
+library(palmerpenguins)
+data(package = 'palmerpenguins')
+palmerpenguins::penguins
+```
+
+```
+## # A tibble: 344 × 8
+##    species island    bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+##    &lt;fct&gt;   &lt;fct&gt;              &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt;
+##  1 Adelie  Torgersen           39.1          18.7               181        3750
+##  2 Adelie  Torgersen           39.5          17.4               186        3800
+##  3 Adelie  Torgersen           40.3          18                 195        3250
+##  4 Adelie  Torgersen           NA            NA                  NA          NA
+##  5 Adelie  Torgersen           36.7          19.3               193        3450
+##  6 Adelie  Torgersen           39.3          20.6               190        3650
+##  7 Adelie  Torgersen           38.9          17.8               181        3625
+##  8 Adelie  Torgersen           39.2          19.6               195        4675
+##  9 Adelie  Torgersen           34.1          18.1               193        3475
+## 10 Adelie  Torgersen           42            20.2               190        4250
+## # ℹ 334 more rows
+## # ℹ 2 more variables: sex &lt;fct&gt;, year &lt;int&gt;
+```
+
+
+---
+
+
+# Operador `[ ]` con `palmerpenguins`
+
+.panelset[
+.panel[.panel-name[Ejercicio1]
+
+
+``` r
+# Extraer las columnas species y bill_length_mm
+penguins[, c("species", "bill_length_mm")]
+```
+
+```
+## # A tibble: 344 × 2
+##    species bill_length_mm
+##    &lt;fct&gt;            &lt;dbl&gt;
+##  1 Adelie            39.1
+##  2 Adelie            39.5
+##  3 Adelie            40.3
+##  4 Adelie            NA  
+##  5 Adelie            36.7
+##  6 Adelie            39.3
+##  7 Adelie            38.9
+##  8 Adelie            39.2
+##  9 Adelie            34.1
+## 10 Adelie            42  
+## # ℹ 334 more rows
+```
+]
+
+.panel[.panel-name[Ejercicio2]
+
+``` r
+# Filtrar solo las especies Adelie
+penguins[penguins$species == "Adelie", ]
+```
+
+```
+## # A tibble: 152 × 8
+##    species island    bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+##    &lt;fct&gt;   &lt;fct&gt;              &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt;
+##  1 Adelie  Torgersen           39.1          18.7               181        3750
+##  2 Adelie  Torgersen           39.5          17.4               186        3800
+##  3 Adelie  Torgersen           40.3          18                 195        3250
+##  4 Adelie  Torgersen           NA            NA                  NA          NA
+##  5 Adelie  Torgersen           36.7          19.3               193        3450
+##  6 Adelie  Torgersen           39.3          20.6               190        3650
+##  7 Adelie  Torgersen           38.9          17.8               181        3625
+##  8 Adelie  Torgersen           39.2          19.6               195        4675
+##  9 Adelie  Torgersen           34.1          18.1               193        3475
+## 10 Adelie  Torgersen           42            20.2               190        4250
+## # ℹ 142 more rows
+## # ℹ 2 more variables: sex &lt;fct&gt;, year &lt;int&gt;
+```
+]
+
+.panel[.panel-name[Ejercicios]
+
+**Ejercicio:**
+1. Extrae todas las filas donde `island` sea "Torgersen".
+
+2. Extrae solo las columnas `species`, `body_mass_g` y `flipper_length_mm`.
+
+3. Selecciona las filas de la 10 a la 20.
+]
+
+.panel[.panel-name[Resultados]
+
+``` r
+# Soluciones a los ejercicios
+# 1. Filtrar las filas donde island sea "Torgersen"
+penguins_torgersen &lt;- penguins[penguins$island == "Torgersen", ]
+
+
+# 2. Extraer solo las columnas species, body_mass_g y flipper_length_mm
+penguins_selected_columns &lt;- penguins[, c("species", "body_mass_g", "flipper_length_mm")]
+
+
+# 3. Seleccionar las filas de la 10 a la 20
+penguins_rows_10_20 &lt;- penguins[10:20, ]
+```
+]
+]
+
+---
+
+# Operador `[[ ]]` con `palmerpenguins`
+
+- Se usa para extraer elementos individuales de listas o data frames.
+- Devuelve un solo elemento, no un subconjunto.
+
+.panelset[
+.panel[.panel-name[Ejercicio1]
+
+
+``` r
+# Extraer la columna species como vector
+species_vector &lt;- penguins[["species"]]
+head(species_vector)
+```
+
+```
+## [1] Adelie Adelie Adelie Adelie Adelie Adelie
+## Levels: Adelie Chinstrap Gentoo
+```
+]
+
+.panel[.panel-name[Ejercicio2]
+
+``` r
+# Extraer la columna bill_length_mm como vector numérico
+bill_length_vector &lt;- penguins[["bill_length_mm"]]
+summary(bill_length_vector)
+```
+
+```
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+##   32.10   39.23   44.45   43.92   48.50   59.60       2
+```
+]
+
+.panel[.panel-name[Ejercicios]
+**Ejercicio:**
+1. Extrae la columna `island` como un vector.
+
+2. Extrae la columna `flipper_length_mm` y calcula su media.
+
+3. Extrae la columna `body_mass_g` y determina su valor máximo.
+]
+
+.panel[.panel-name[Resultados]
+
+
+``` r
+# Soluciones a los ejercicios
+# 1. Extraer la columna island como un vector
+island_vector &lt;- penguins[["island"]]
+
+
+# 2. Extraer la columna flipper_length_mm y calcular su media
+mean_flipper_length &lt;- mean(penguins[["flipper_length_mm"]], na.rm = TRUE)
+
+
+# 3. Extraer la columna body_mass_g y determinar su valor máximo
+max_body_mass &lt;- max(penguins[["body_mass_g"]], na.rm = TRUE)
+```
+]
+]
+
+---
+
+# Operador `$` con `palmerpenguins`
+
+- Se usa para acceder a elementos de listas y columnas de data frames por nombre.
+
+.panelset[
+.panel[.panel-name[Ejercicio1]
+
+
+``` r
+# Extraer la columna species como vector
+penguins$species
+```
+
+```
+##   [1] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##   [8] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [15] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [22] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [29] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [36] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [43] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [50] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [57] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [64] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [71] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [78] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [85] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [92] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [99] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [106] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [113] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [120] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [127] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [134] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [141] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [148] Adelie    Adelie    Adelie    Adelie    Adelie    Gentoo    Gentoo   
+## [155] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [162] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [169] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [176] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [183] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [190] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [197] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [204] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [211] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [218] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [225] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [232] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [239] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [246] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [253] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [260] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [267] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [274] Gentoo    Gentoo    Gentoo    Chinstrap Chinstrap Chinstrap Chinstrap
+## [281] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [288] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [295] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [302] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [309] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [316] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [323] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [330] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [337] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [344] Chinstrap
+## Levels: Adelie Chinstrap Gentoo
+```
+]
+
+.panel[.panel-name[Ejercicio2]
+
+``` r
+# Calcular la media de bill_length_mm
+mean(penguins$bill_length_mm, na.rm = TRUE)
+```
+
+```
+## [1] 43.92193
+```
+]
+
+.panel[.panel-name[Ejercicios]
+
+**Ejercicio:**
+1. Extrae la columna `island` usando `$` y visualiza los primeros 10 valores.
+
+2. Calcula la desviación estándar de `flipper_length_mm`.
+
+3. Filtra los valores únicos de `species`.
+
+]
+
+.panel[.panel-name[Resultados]
+
+
+``` r
+# Soluciones a los ejercicios
+# 1. Extraer la columna island usando `$` y visualizar los primeros 10 valores
+island_values &lt;- head(penguins$island, 10)
+
+# 2. Calcular la desviación estándar de flipper_length_mm
+sd_flipper_length &lt;- sd(penguins$flipper_length_mm, na.rm = TRUE)
+
+# 3. Filtrar los valores únicos de species
+unique_species &lt;- unique(penguins$species)
+```
+
+]
+]
+
+---
+
+# Comparación entre `[ ]` y `[[ ]]` con `palmerpenguins`
+
+.panelset[
+.panel[.panel-name[Ejercicio `[]`]
+
+
+``` r
+# `[ ]` devuelve un data frame
+penguins["species"]
+```
+
+```
+## # A tibble: 344 × 1
+##    species
+##    &lt;fct&gt;  
+##  1 Adelie 
+##  2 Adelie 
+##  3 Adelie 
+##  4 Adelie 
+##  5 Adelie 
+##  6 Adelie 
+##  7 Adelie 
+##  8 Adelie 
+##  9 Adelie 
+## 10 Adelie 
+## # ℹ 334 more rows
+```
+]
+
+.panel[.panel-name[Ejercicio `[[ ]]`]
+
+``` r
+# `[[ ]]` devuelve un vector
+penguins[["species"]]
+```
+
+```
+##   [1] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##   [8] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [15] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [22] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [29] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [36] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [43] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [50] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [57] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [64] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [71] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [78] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [85] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [92] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+##  [99] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [106] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [113] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [120] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [127] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [134] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [141] Adelie    Adelie    Adelie    Adelie    Adelie    Adelie    Adelie   
+## [148] Adelie    Adelie    Adelie    Adelie    Adelie    Gentoo    Gentoo   
+## [155] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [162] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [169] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [176] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [183] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [190] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [197] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [204] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [211] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [218] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [225] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [232] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [239] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [246] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [253] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [260] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [267] Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo    Gentoo   
+## [274] Gentoo    Gentoo    Gentoo    Chinstrap Chinstrap Chinstrap Chinstrap
+## [281] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [288] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [295] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [302] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [309] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [316] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [323] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [330] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [337] Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap Chinstrap
+## [344] Chinstrap
+## Levels: Adelie Chinstrap Gentoo
+```
+]
+
+.panel[.panel-name[Ejercicios]
+
+**Ejercicio:**
+1. Usa `[ ]` para extraer la columna `bill_length_mm` y observa el tipo de objeto resultante.
+
+
+2. Usa `[[ ]]` para extraer la misma columna y compara el resultado.
+
+]
+
+.panel[.panel-name[Resultados]
+
+
+
+``` r
+# Soluciones a los ejercicios
+# 1. Usando [ ] para extraer la columna bill_length_mm
+bill_length_df &lt;- penguins["bill_length_mm"]
+class(bill_length_df)  # Devuelve "data.frame"
+```
+
+```
+## [1] "tbl_df"     "tbl"        "data.frame"
+```
+
+``` r
+# 2. Usando [[ ]] para extraer la misma columna
+bill_length_vec &lt;- penguins[["bill_length_mm"]]
+class(bill_length_vec)  # Devuelve "numeric"
+```
+
+```
+## [1] "numeric"
+```
+
+
+]
+]
+
+---
+
+# Transformaciones con `palmerpenguins`
+
+.panelset[
+.panel[.panel-name[Ejercicio 1]
+
+
+``` r
+# Crear una nueva columna con la relación entre el largo y ancho del pico
+*penguins$bill_ratio &lt;- penguins$bill_length_mm / penguins$bill_depth_mm
+head(penguins)
+```
+
+```
+## # A tibble: 6 × 9
+##   species island    bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+##   &lt;fct&gt;   &lt;fct&gt;              &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt;
+## 1 Adelie  Torgersen           39.1          18.7               181        3750
+## 2 Adelie  Torgersen           39.5          17.4               186        3800
+## 3 Adelie  Torgersen           40.3          18                 195        3250
+## 4 Adelie  Torgersen           NA            NA                  NA          NA
+## 5 Adelie  Torgersen           36.7          19.3               193        3450
+## 6 Adelie  Torgersen           39.3          20.6               190        3650
+## # ℹ 3 more variables: sex &lt;fct&gt;, year &lt;int&gt;, bill_ratio &lt;dbl&gt;
+```
+]
+
+.panel[.panel-name[Ejercicio 2]
+
+``` r
+# Crear una variable categórica de tamaño de pingüino
+*penguins$size_class &lt;- ifelse(penguins$body_mass_g &lt; 3500, "Pequeño",
+                              ifelse(penguins$body_mass_g &lt; 4500, "Mediano", "Grande"))
+head(penguins)
+```
+
+```
+## # A tibble: 6 × 10
+##   species island    bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+##   &lt;fct&gt;   &lt;fct&gt;              &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt;
+## 1 Adelie  Torgersen           39.1          18.7               181        3750
+## 2 Adelie  Torgersen           39.5          17.4               186        3800
+## 3 Adelie  Torgersen           40.3          18                 195        3250
+## 4 Adelie  Torgersen           NA            NA                  NA          NA
+## 5 Adelie  Torgersen           36.7          19.3               193        3450
+## 6 Adelie  Torgersen           39.3          20.6               190        3650
+## # ℹ 4 more variables: sex &lt;fct&gt;, year &lt;int&gt;, bill_ratio &lt;dbl&gt;, size_class &lt;chr&gt;
+```
+]
+
+.panel[.panel-name[Ejercicio 3]
+
+
+``` r
+# Normalizar la longitud de las aletas
+*penguins$flipper_length_scaled &lt;- (penguins$flipper_length_mm - min(penguins$flipper_length_mm, na.rm = TRUE)) /
+                                   (max(penguins$flipper_length_mm, na.rm = TRUE) - min(penguins$flipper_length_mm, na.rm = TRUE))
+head(penguins)
+```
+
+```
+## # A tibble: 6 × 11
+##   species island    bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+##   &lt;fct&gt;   &lt;fct&gt;              &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt;
+## 1 Adelie  Torgersen           39.1          18.7               181        3750
+## 2 Adelie  Torgersen           39.5          17.4               186        3800
+## 3 Adelie  Torgersen           40.3          18                 195        3250
+## 4 Adelie  Torgersen           NA            NA                  NA          NA
+## 5 Adelie  Torgersen           36.7          19.3               193        3450
+## 6 Adelie  Torgersen           39.3          20.6               190        3650
+## # ℹ 5 more variables: sex &lt;fct&gt;, year &lt;int&gt;, bill_ratio &lt;dbl&gt;,
+## #   size_class &lt;chr&gt;, flipper_length_scaled &lt;dbl&gt;
+```
+]
+
+.panel[.panel-name[Ejercicios]
+
+**Ejercicio:**
+1. Crea una nueva variable `mass_index` que sea `body_mass_g / flipper_length_mm`.
+
+2. Categoriza `bill_ratio` en "Bajo" (&lt; 2), "Medio" (2-3) y "Alto" (&gt; 3).
+
+3. Normaliza `bill_length_mm` usando la misma técnica que `flipper_length_scaled`.
+
+]
+]
+
+---
+
+# Ejercicios avanzados con `palmerpenguins`
+
+.panelset[
+.panel[.panel-name[**Filtrado y selección**]
+
+   - Extrae todas las filas donde `body_mass_g` sea mayor a 4000.
+   
+   - Selecciona solo las columnas `species` y `flipper_length_mm`.
+   
+   - Extrae la tercera fila completa.
+]
+
+.panel[.panel-name[**Cálculos estadísticos**]
+
+   - Calcula la media de `bill_depth_mm` solo para los pingüinos de la especie "Gentoo".
+   
+   - Determina el número de observaciones por cada isla usando `table()`.
+]
+
+.panel[.panel-name[**Más transformaciones**]
+
+
+   - Crea una nueva columna `bill_ratio` que sea `bill_length_mm / bill_depth_mm`.
+   
+   - Agrega una columna categórica `size_class` que clasifique a los pingüinos en "Pequeño", "Mediano" y "Grande" según `body_mass_g`.
+   
+   - Normaliza `flipper_length_mm` y `body_mass_g`.
+]
+]
+
+---
+
+name: Chao
+
+class: inverse, center, middle
+background-image: url(imagen/FinalCover.jpg)
+background-size: cover
+
+
+class: center, middle, bottom
+
+
+####Tomen nuestro próximo curso de  `Xaringan`  para hacer presentaciones bonitas
+
+Slides created via the R packages: [**xaringan**](https://github.com/yihui/xaringan) [gadenbuie/xaringanthemer](https://github.com/gadenbuie/xaringanthemer)
+
+Photo by [Fabrice Villard](https://unsplash.com/es/@fabulu75)
+---
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script>var slideshow = remark.create({
+  "highlightStyle": "github",
+  "highlightLines": true,
+  "countIncrementalSlides": true,
+  "ratio": "16:9"
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>
